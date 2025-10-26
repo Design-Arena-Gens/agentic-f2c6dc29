@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  email          String        @unique
+  name           String
+  hashedPassword String
+  phone          String?
+  addresses      Address[]
+  orders         Order[]
+  posts          Post[]
+  reservations   Reservation[]
+}
+
+model Address {
+  id          String  @id @default(cuid())
+  createdAt   DateTime @default(now())
+  label       String
+  street      String
+  city        String
+  province    String
+  postalCode  String
+  country     String
+  user        User    @relation(fields: [userId], references: [id])
+  userId      String
+  isDefault   Boolean @default(false)
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  slug      String     @unique
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id          String      @id @default(cuid())
+  createdAt   DateTime    @default(now())
+  name        String
+  slug        String      @unique
+  description String
+  price       Decimal     @default(0)
+  imageUrl    String
+  isFeatured  Boolean     @default(false)
+  category    Category    @relation(fields: [categoryId], references: [id])
+  categoryId  String
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  status        String   @default("PENDING")
+  total         Decimal  @default(0)
+  paymentMethod String   @default("CASH_ON_DELIVERY")
+  deliveryType  String   @default("DELIVERY")
+  notes         String?
+  user          User?        @relation(fields: [userId], references: [id])
+  userId        String?
+  items         OrderItem[]
+  contactName   String
+  contactPhone  String
+  contactEmail  String
+  address       String
+}
+
+model Reservation {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  name       String
+  email      String
+  phone      String
+  partySize  Int
+  reservationDate DateTime
+  message    String?
+  user       User?   @relation(fields: [userId], references: [id])
+  userId     String?
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  quantity  Int
+  price     Decimal
+  menuItem  MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId String
+  order      Order   @relation(fields: [orderId], references: [id])
+  orderId    String
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  coverImage  String
+  author      User     @relation(fields: [authorId], references: [id])
+  authorId    String
+}
